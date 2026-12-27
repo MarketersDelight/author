@@ -18,6 +18,20 @@ class md_author_social extends md_api {
 	public function actions() {
 		add_filter( 'md_author_box_links', array( $this, 'links' ), 10, 2 );
 		add_filter( 'md_author_box_subtitle', array( $this, 'job_title' ), 10, 2 );
+		add_filter( 'user_contactmethods', array( $this, 'contact_methods' ), 6 );
+	}
+
+	/**
+	 * X sits with the other social profiles, so drop the theme's field. One
+	 * an SEO plugin adds comes later and stays.
+	 *
+	 * @since 1.1
+	 */
+
+	public function contact_methods( $fields ) {
+		unset( $fields['twitter'] );
+
+		return $fields;
 	}
 
 	/**
@@ -53,8 +67,9 @@ class md_author_social extends md_api {
 			)
 		);
 		$taken = wp_get_user_contact_methods();
+		$networks = $this->networks();
 
-		foreach ( $this->networks() as $key => $network )
+		foreach ( $networks as $key => $network )
 			if ( ! isset( $taken[$key] ) )
 				$fields[$key] = array(
 					'type' => $key === 'twitter' ? 'text' : 'url',
@@ -107,9 +122,11 @@ class md_author_social extends md_api {
 
 	public function links( $links, $author_id ) {
 		$profiles = array();
-		$own = (array) md_user_meta( array( $this->_clean_id, 'links' ), $author_id, array() );
+		$custom_links = (array) md_user_meta( array( $this->_clean_id, 'links' ), $author_id, array() );
+		$custom_links = array_slice( $custom_links, 0, 3, true );
+		$networks = $this->networks();
 
-		foreach ( $this->networks() as $key => $network ) {
+		foreach ( $networks as $key => $network ) {
 			$url = isset( $links[$key] ) ? $links[$key]['url'] : get_user_meta( $author_id, $key, true );
 
 			if ( $url )
@@ -120,7 +137,7 @@ class md_author_social extends md_api {
 				);
 		}
 
-		foreach ( array_slice( $own, 0, 3, true ) as $key => $link )
+		foreach ( $custom_links as $key => $link )
 			if ( ! empty( $link['label'] ) && ! empty( $link['url'] ) )
 				$profiles["link-$key"] = array(
 					'label' => $link['label'],
@@ -139,15 +156,18 @@ class md_author_social extends md_api {
 	 */
 
 	public function link_fields( $path, $group ) {
+		$label = array_merge( (array) $path, array( $group, 'label' ) );
+		$url = array_merge( (array) $path, array( $group, 'url' ) );
+
 		echo '<div class="grid columns-33-67 columns-half">';
 
-		$this->fields->field( array_merge( (array) $path, array( $group, 'label' ) ), array(
+		$this->fields->field( $label, array(
 			'type' => 'text',
 			'placeholder' => __( 'Label', 'md-author' ),
 			'attributes' => array( 'maxlength' => 30 )
 		) );
 
-		$this->fields->field( array_merge( (array) $path, array( $group, 'url' ) ), array( 'type' => 'url' ) );
+		$this->fields->field( $url, array( 'type' => 'url' ) );
 
 		echo '</div>';
 	}
@@ -175,6 +195,9 @@ class md_author_social extends md_api {
 	 */
 
 	public function user_meta( $user_meta ) {
+		$profiles = $this->register['user_meta']['fields'];
+		unset( $profiles['job_title'], $profiles['links'] );
+
 		include __DIR__ . '/templates/admin/author-extras.php';
 	}
 

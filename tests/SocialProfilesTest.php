@@ -46,6 +46,12 @@ class SocialProfilesTest extends MD_InheritanceTestCase {
 		$this->assertSame( 'https://x.com/someone', $this->social->links( $links, 3 )['twitter']['url'] );
 	}
 
+	public function test_the_themes_x_field_is_dropped_and_others_stay() {
+		$fields = array( 'twitter' => 'X username or URL', 'facebook' => 'Facebook' );
+
+		$this->assertSame( array( 'facebook' => 'Facebook' ), $this->social->contact_methods( $fields ) );
+	}
+
 	public function test_other_links_stay_after_the_profiles() {
 		$GLOBALS['__test_user_keys'][3] = array( 'github' => 'https://github.com/a' );
 		$links = array( 'shop' => array( 'label' => 'Shop', 'url' => 'https://shop.example', 'icon' => 'cart' ) );

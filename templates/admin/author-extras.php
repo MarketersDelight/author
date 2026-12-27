@@ -15,7 +15,7 @@
 		<div>
 			<h4 class="mb-single"><?php esc_html_e( 'Social profiles', 'md-author' ); ?></h4>
 
-			<?php foreach ( array_keys( array_diff_key( $this->register['user_meta']['fields'], array( 'job_title' => true, 'links' => true ) ) ) as $key ) : ?>
+			<?php foreach ( $profiles as $key => $profile ) : ?>
 
 			<div class="md-field-row mb-single">
 				<?php $this->fields->field( $key, array( 'user_meta' => $user_meta ) ); ?>
